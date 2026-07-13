@@ -36,8 +36,16 @@ export const CATEGORY_BG_COLORS: Record<string, string> = {
 
 export const MOOD_TAGS = ['开心', '烦躁', '低落', '恢复', '执行', '平静', '兴奋', '疲惫']
 
+export function toLocalDateString(date = new Date()): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
 export function formatDuration(start: string, end: string): number {
-  if (!start || !end) return 0
+  const timePattern = /^([01]\d|2[0-3]):([0-5]\d)$/
+  if (!timePattern.test(start) || !timePattern.test(end)) return 0
   const [sh, sm] = start.split(':').map(Number)
   const [eh, em] = end.split(':').map(Number)
   const minutes = (eh * 60 + em) - (sh * 60 + sm)
@@ -45,6 +53,7 @@ export function formatDuration(start: string, end: string): number {
 }
 
 export function formatDurationText(minutes: number): string {
+  if (!Number.isFinite(minutes)) return '0分钟'
   if (minutes < 0) minutes += 24 * 60
   const h = Math.floor(minutes / 60)
   const m = minutes % 60

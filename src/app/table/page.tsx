@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { formatDuration, formatDurationText, CATEGORY_BG_COLORS } from '@/lib/types'
+import { formatDuration, formatDurationText, toLocalDateString, CATEGORY_BG_COLORS } from '@/lib/types'
 import { Plus, Trash2, Save, Search, X, CheckSquare, Square, Trash, AlertTriangle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -34,9 +34,10 @@ export default function TablePage() {
   const [editValue, setEditValue] = useState('')
   const [showAddDialog, setShowAddDialog] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState<'batch' | 'all' | null>(null)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState<'single' | 'batch' | 'all' | null>(null)
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
   const [newLog, setNewLog] = useState<Partial<typeof logs[0]>>({
-    date: new Date().toISOString().split('T')[0],
+    date: toLocalDateString(),
     start_time: '09:00',
     end_time: '10:00',
     title: '',
@@ -87,6 +88,13 @@ export default function TablePage() {
     setShowDeleteConfirm(null)
   }
 
+  const handleSingleDelete = async () => {
+    if (!pendingDeleteId) return
+    await deleteLog(pendingDeleteId)
+    setPendingDeleteId(null)
+    setShowDeleteConfirm(null)
+  }
+
   const handleCellClick = (log: typeof logs[0], field: string, value: string) => {
     setEditingCell({ id: log.record_id, field })
     setEditValue(value)
@@ -116,7 +124,7 @@ export default function TablePage() {
     await createLog(newLog)
     setShowAddDialog(false)
     setNewLog({
-      date: new Date().toISOString().split('T')[0],
+      date: toLocalDateString(),
       start_time: '09:00',
       end_time: '10:00',
       title: '',
@@ -375,6 +383,11 @@ export default function TablePage() {
                 确定要删除全部 <span className="font-semibold text-red-500">{logs.length}</span> 条记录吗？此操作不可撤销。
               </p>
             )}
+            {showDeleteConfirm === 'single' && (
+              <p className="text-sm text-[#737373]">
+                确定要删除这条记录吗？此操作不可撤销。
+              </p>
+            )}
             <div className="flex gap-3 mt-4">
               <Button
                 variant="outline"
@@ -386,7 +399,13 @@ export default function TablePage() {
               <Button
                 variant="destructive"
                 className="flex-1 rounded-xl"
-                onClick={showDeleteConfirm === 'batch' ? handleBatchDelete : handleDeleteAll}
+                onClick={
+                  showDeleteConfirm === 'single'
+                    ? handleSingleDelete
+                    : showDeleteConfirm === 'batch'
+                      ? handleBatchDelete
+                      : handleDeleteAll
+                }
               >
                 确认删除
               </Button>
@@ -501,8 +520,12 @@ export default function TablePage() {
                       <Button
                         size="icon"
                         variant="ghost"
+                        aria-label={`删除记录：${log.title}`}
                         className="h-7 w-7 text-red-400 hover:text-red-600 hover:bg-red-50"
-                        onClick={() => deleteLog(log.record_id)}
+                        onClick={() => {
+                          setPendingDeleteId(log.record_id)
+                          setShowDeleteConfirm('single')
+                        }}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </Button>

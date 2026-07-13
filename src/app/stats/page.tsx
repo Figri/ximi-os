@@ -29,27 +29,36 @@ export default function StatsPage() {
   const filteredLogs = useMemo(() => {
     if (timeRange === 'all') return logs
     const days = parseInt(timeRange)
-    const cutoff = format(subDays(new Date(), days), 'yyyy-MM-dd')
+    const cutoff = format(subDays(new Date(), days - 1), 'yyyy-MM-dd')
     return logs.filter((l) => l.date >= cutoff)
   }, [logs, timeRange])
 
   // Points stats
   const totalPoints = filteredLogs.reduce((sum, l) => sum + (l.points_delta || 0), 0)
 
+  const chartDates = useMemo(() => {
+    if (timeRange === 'all') {
+      return Array.from(new Set(filteredLogs.map((log) => log.date))).sort()
+    }
+
+    const days = parseInt(timeRange)
+    return Array.from({ length: days }, (_, i) =>
+      format(subDays(new Date(), days - 1 - i), 'yyyy-MM-dd'),
+    )
+  }, [filteredLogs, timeRange])
+
   // Daily points trend
   const dailyPoints = useMemo(() => {
-    const days = timeRange === 'all' ? 30 : parseInt(timeRange)
-    return Array.from({ length: days }, (_, i) => {
-      const date = format(subDays(new Date(), days - 1 - i), 'yyyy-MM-dd')
+    return chartDates.map((date) => {
       const dayLogs = filteredLogs.filter((l) => l.date === date)
       const points = dayLogs.reduce((sum, l) => sum + (l.points_delta || 0), 0)
       return {
-        date: format(subDays(new Date(), days - 1 - i), 'MM/dd'),
+        date: date.slice(5).replace('-', '/'),
         points,
         count: dayLogs.length,
       }
     })
-  }, [filteredLogs, timeRange])
+  }, [chartDates, filteredLogs])
 
   // Category duration stats
   const categoryStats = useMemo(() => {
@@ -85,17 +94,15 @@ export default function StatsPage() {
 
   // Daily activity hours
   const dailyHours = useMemo(() => {
-    const days = timeRange === 'all' ? 30 : parseInt(timeRange)
-    return Array.from({ length: days }, (_, i) => {
-      const date = format(subDays(new Date(), days - 1 - i), 'yyyy-MM-dd')
+    return chartDates.map((date) => {
       const dayLogs = filteredLogs.filter((l) => l.date === date)
       const minutes = dayLogs.reduce((sum, l) => sum + formatDuration(l.start_time, l.end_time), 0)
       return {
-        date: format(subDays(new Date(), days - 1 - i), 'MM/dd'),
+        date: date.slice(5).replace('-', '/'),
         hours: Math.round((minutes / 60) * 10) / 10,
       }
     })
-  }, [filteredLogs, timeRange])
+  }, [chartDates, filteredLogs])
 
   if (loading) {
     return (

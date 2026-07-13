@@ -3,7 +3,7 @@
 import { useLogs } from '@/hooks/use-logs'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { formatDuration, formatDurationText, CATEGORY_COLORS, CATEGORY_BG_COLORS } from '@/lib/types'
+import { formatDuration, formatDurationText, toLocalDateString, CATEGORY_COLORS, CATEGORY_BG_COLORS } from '@/lib/types'
 import { TrendingUp, Clock, ListChecks, Wallet } from 'lucide-react'
 import {
   AreaChart,
@@ -23,7 +23,7 @@ import { zhCN } from 'date-fns/locale'
 export default function DashboardPage() {
   const { logs, loading } = useLogs()
 
-  const today = new Date().toISOString().split('T')[0]
+  const today = toLocalDateString()
   const todayLogs = logs.filter((l) => l.date === today)
 
   const totalPoints = logs.reduce((sum, l) => sum + (l.points_delta || 0), 0)

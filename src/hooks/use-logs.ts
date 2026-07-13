@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { getSupabase } from '@/lib/supabase'
-import { DailyLog, generateRecordId } from '@/lib/types'
+import { DailyLog, generateRecordId, toLocalDateString } from '@/lib/types'
 import type { Database } from '@/lib/database.types'
 
 type LogInsert = Database['public']['Tables']['daily_logs']['Insert']
@@ -16,6 +16,7 @@ export function useLogs() {
   const fetchLogs = useCallback(async () => {
     try {
       setLoading(true)
+      setError(null)
       const { data, error } = await getSupabase()
         .from('daily_logs')
         .select('*')
@@ -39,7 +40,7 @@ export function useLogs() {
   const createLog = async (log: Partial<DailyLog>) => {
     const newLog = {
       record_id: generateRecordId(),
-      date: log.date || new Date().toISOString().split('T')[0],
+      date: log.date || toLocalDateString(),
       start_time: log.start_time || '09:00',
       end_time: log.end_time || '10:00',
       title: log.title || '未命名记录',
@@ -91,7 +92,7 @@ export function useLogs() {
   const importLogs = async (logsToImport: Partial<DailyLog>[]) => {
     const newLogs = logsToImport.map((log) => ({
       record_id: log.record_id || generateRecordId(),
-      date: log.date || new Date().toISOString().split('T')[0],
+      date: log.date || toLocalDateString(),
       start_time: log.start_time || '09:00',
       end_time: log.end_time || '10:00',
       title: log.title || '未命名记录',
