@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react'
 import { useLogs } from '@/hooks/use-logs'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { formatDuration, CATEGORY_COLORS } from '@/lib/types'
 import {
@@ -16,10 +16,8 @@ import {
   ResponsiveContainer,
   BarChart,
   Bar,
-  Cell,
 } from 'recharts'
-import { format, subDays, parseISO, startOfDay } from 'date-fns'
-import { zhCN } from 'date-fns/locale'
+import { format, subDays } from 'date-fns'
 import { TrendingUp, Clock, Smile, BarChart3 } from 'lucide-react'
 
 type TimeRange = '7' | '30' | 'all'

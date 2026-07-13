@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useLogs } from '@/hooks/use-logs'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -396,8 +396,8 @@ export default function TablePage() {
       </Dialog>
 
       {/* Table */}
-      <Card className="bg-white border-0 shadow-sm rounded-2xl overflow-hidden">
-        <ScrollArea className="w-full">
+      <Card className="w-full max-w-full bg-white border-0 shadow-sm rounded-2xl overflow-hidden">
+        <ScrollArea className="w-full max-w-full">
           <div className="min-w-[950px]">
             <Table>
               <TableHeader>

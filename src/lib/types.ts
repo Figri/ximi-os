@@ -40,7 +40,8 @@ export function formatDuration(start: string, end: string): number {
   if (!start || !end) return 0
   const [sh, sm] = start.split(':').map(Number)
   const [eh, em] = end.split(':').map(Number)
-  return (eh * 60 + em) - (sh * 60 + sm)
+  const minutes = (eh * 60 + em) - (sh * 60 + sm)
+  return minutes < 0 ? minutes + 24 * 60 : minutes
 }
 
 export function formatDurationText(minutes: number): string {
@@ -53,5 +54,5 @@ export function formatDurationText(minutes: number): string {
 }
 
 export function generateRecordId(): string {
-  return `rec_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+  return `rec_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`
 }

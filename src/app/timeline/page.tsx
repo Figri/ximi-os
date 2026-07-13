@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { formatDuration, formatDurationText, CATEGORY_BG_COLORS } from '@/lib/types'
-import { Search, Calendar, Tag, TrendingUp, MessageSquare, Zap } from 'lucide-react'
+import { Search, Calendar, Tag, MessageSquare, Zap } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
 import { zhCN } from 'date-fns/locale'
 

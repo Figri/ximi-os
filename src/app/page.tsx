@@ -17,7 +17,7 @@ import {
   Pie,
   Cell,
 } from 'recharts'
-import { format, subDays, isSameDay, parseISO } from 'date-fns'
+import { format, subDays } from 'date-fns'
 import { zhCN } from 'date-fns/locale'
 
 export default function DashboardPage() {

@@ -1,8 +1,12 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { supabase } from '@/lib/supabase'
+import { getSupabase } from '@/lib/supabase'
 import { DailyLog, generateRecordId } from '@/lib/types'
+import type { Database } from '@/lib/database.types'
+
+type LogInsert = Database['public']['Tables']['daily_logs']['Insert']
+type LogUpdate = Database['public']['Tables']['daily_logs']['Update']
 
 export function useLogs() {
   const [logs, setLogs] = useState<DailyLog[]>([])
@@ -12,7 +16,7 @@ export function useLogs() {
   const fetchLogs = useCallback(async () => {
     try {
       setLoading(true)
-      const { data, error } = await supabase
+      const { data, error } = await getSupabase()
         .from('daily_logs')
         .select('*')
         .order('date', { ascending: false })
@@ -28,7 +32,8 @@ export function useLogs() {
   }, [])
 
   useEffect(() => {
-    fetchLogs()
+    const timeoutId = window.setTimeout(() => void fetchLogs(), 0)
+    return () => window.clearTimeout(timeoutId)
   }, [fetchLogs])
 
   const createLog = async (log: Partial<DailyLog>) => {
@@ -48,16 +53,16 @@ export function useLogs() {
       updated_at: new Date().toISOString(),
     }
 
-    const { data, error } = await supabase.from('daily_logs').insert(newLog as any).select()
+    const { data, error } = await getSupabase().from('daily_logs').insert(newLog as LogInsert).select()
     if (error) throw error
     await fetchLogs()
     return data?.[0]
   }
 
   const updateLog = async (recordId: string, updates: Partial<DailyLog>) => {
-    const { error } = await supabase
+    const { error } = await getSupabase()
       .from('daily_logs')
-      .update({ ...updates, updated_at: new Date().toISOString() } as any)
+      .update({ ...updates, updated_at: new Date().toISOString() } as LogUpdate)
       .eq('record_id', recordId)
 
     if (error) throw error
@@ -65,20 +70,20 @@ export function useLogs() {
   }
 
   const deleteLog = async (recordId: string) => {
-    const { error } = await supabase.from('daily_logs').delete().eq('record_id', recordId)
+    const { error } = await getSupabase().from('daily_logs').delete().eq('record_id', recordId)
     if (error) throw error
     await fetchLogs()
   }
 
   const deleteLogs = async (recordIds: string[]) => {
     if (recordIds.length === 0) return
-    const { error } = await supabase.from('daily_logs').delete().in('record_id', recordIds)
+    const { error } = await getSupabase().from('daily_logs').delete().in('record_id', recordIds)
     if (error) throw error
     await fetchLogs()
   }
 
   const deleteAllLogs = async () => {
-    const { error } = await supabase.from('daily_logs').delete().neq('record_id', '___never___')
+    const { error } = await getSupabase().from('daily_logs').delete().neq('record_id', '___never___')
     if (error) throw error
     await fetchLogs()
   }
@@ -100,7 +105,7 @@ export function useLogs() {
       updated_at: new Date().toISOString(),
     }))
 
-    const { data, error } = await supabase.from('daily_logs').insert(newLogs as any).select()
+    const { data, error } = await getSupabase().from('daily_logs').insert(newLogs as LogInsert[]).select()
     if (error) throw error
     await fetchLogs()
     return data?.length || 0

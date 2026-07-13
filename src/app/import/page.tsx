@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { FileJson, Upload, CheckCircle, XCircle, AlertTriangle } from 'lucide-react'
+import { parseImportedLogs } from '@/lib/import-logs'
 
 interface ImportResult {
   success: number
@@ -28,30 +29,7 @@ export default function ImportPage() {
     setResult(null)
 
     try {
-      let data: any[]
-      try {
-        const parsed = JSON.parse(jsonText)
-        data = Array.isArray(parsed) ? parsed : [parsed]
-      } catch {
-        // Try parsing line by line
-        const lines = jsonText.split('\n').filter((l) => l.trim())
-        data = lines.map((line) => JSON.parse(line))
-      }
-
-      const errors: string[] = []
-      const validLogs: any[] = []
-
-      data.forEach((item, index) => {
-        if (!item.title) {
-          errors.push(`第 ${index + 1} 条: 缺少标题`)
-          return
-        }
-        if (!item.date) {
-          errors.push(`第 ${index + 1} 条: 缺少日期`)
-          return
-        }
-        validLogs.push(item)
-      })
+      const { logs: validLogs, errors } = parseImportedLogs(jsonText)
 
       if (validLogs.length > 0) {
         await importLogs(validLogs)
